@@ -5,6 +5,10 @@ const message = document.querySelector("#message");
 const startButton = document.querySelector("#start");
 const pauseButton = document.querySelector("#pause");
 const resetButton = document.querySelector("#reset");
+const presetButtons = [1, 3, 5].map((minutes) => ({
+  minutes,
+  button: document.querySelector(`#preset-${minutes}`),
+}));
 
 const DEFAULT_MINUTES = 3;
 const MIN_MINUTES = 0;
@@ -52,6 +56,22 @@ function setRunningState(isRunning) {
   pauseButton.disabled = !isRunning;
   minutesInput.disabled = isRunning;
   secondsInput.disabled = isRunning;
+  presetButtons.forEach(({ button }) => {
+    button.disabled = isRunning;
+  });
+}
+
+// プリセットは時間を設定するだけで、カウントダウンは開始しません。
+function applyPreset(minutes) {
+  if (timerId !== null) return;
+
+  minutesInput.value = minutes;
+  secondsInput.value = 0;
+  remainingSeconds = minutes * 60;
+  finishTime = null;
+  message.textContent = "";
+  updateDisplay();
+  setRunningState(false);
 }
 
 function finishTimer() {
@@ -113,6 +133,9 @@ function resetTimer() {
 startButton.addEventListener("click", startTimer);
 pauseButton.addEventListener("click", pauseTimer);
 resetButton.addEventListener("click", resetTimer);
+presetButtons.forEach(({ minutes, button }) => {
+  button.addEventListener("click", () => applyPreset(minutes));
+});
 
 // 入力を変更したときも、開始前ならすぐに表示へ反映します。
 minutesInput.addEventListener("change", resetTimer);
