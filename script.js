@@ -1,4 +1,5 @@
 const minutesInput = document.querySelector("#minutes");
+const secondsInput = document.querySelector("#seconds");
 const display = document.querySelector("#display");
 const message = document.querySelector("#message");
 const startButton = document.querySelector("#start");
@@ -6,8 +7,10 @@ const pauseButton = document.querySelector("#pause");
 const resetButton = document.querySelector("#reset");
 
 const DEFAULT_MINUTES = 3;
-const MIN_MINUTES = 1;
+const MIN_MINUTES = 0;
 const MAX_MINUTES = 180;
+const MIN_SECONDS = 0;
+const MAX_SECONDS = 59;
 
 let remainingSeconds = DEFAULT_MINUTES * 60;
 let timerId = null;
@@ -20,21 +23,35 @@ function updateDisplay() {
   display.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
-// 入力値を1〜180の整数に整えます。不正な値の場合は初期値の3分にします。
-function getValidMinutes() {
+// 分と秒を入力範囲内の整数に整えます。合計0秒や不正な値の場合は初期値の3分にします。
+function getValidDuration() {
   const enteredMinutes = Number(minutesInput.value);
+  const enteredSeconds = Number(secondsInput.value);
 
-  if (!Number.isFinite(enteredMinutes)) {
-    return DEFAULT_MINUTES;
+  if (!Number.isFinite(enteredMinutes) || !Number.isFinite(enteredSeconds)) {
+    return { minutes: DEFAULT_MINUTES, seconds: 0 };
   }
 
-  return Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.floor(enteredMinutes)));
+  const minutes = Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, Math.floor(enteredMinutes)));
+  const seconds = Math.min(MAX_SECONDS, Math.max(MIN_SECONDS, Math.floor(enteredSeconds)));
+
+  return minutes === 0 && seconds === 0
+    ? { minutes: DEFAULT_MINUTES, seconds: 0 }
+    : { minutes, seconds };
+}
+
+function applyInputDuration() {
+  const duration = getValidDuration();
+  minutesInput.value = duration.minutes;
+  secondsInput.value = duration.seconds;
+  remainingSeconds = duration.minutes * 60 + duration.seconds;
 }
 
 function setRunningState(isRunning) {
   startButton.disabled = isRunning;
   pauseButton.disabled = !isRunning;
   minutesInput.disabled = isRunning;
+  secondsInput.disabled = isRunning;
 }
 
 function finishTimer() {
@@ -60,11 +77,9 @@ function tick() {
 function startTimer() {
   if (timerId !== null) return;
 
-  // 終了後にもう一度「開始」したときは、入力した分数から始め直します。
+  // 終了後にもう一度「開始」したときは、入力した時間から始め直します。
   if (remainingSeconds === 0) {
-    const selectedMinutes = getValidMinutes();
-    minutesInput.value = selectedMinutes;
-    remainingSeconds = selectedMinutes * 60;
+    applyInputDuration();
   }
 
   message.textContent = "";
@@ -89,9 +104,7 @@ function resetTimer() {
   timerId = null;
   finishTime = null;
 
-  const selectedMinutes = getValidMinutes();
-  minutesInput.value = selectedMinutes;
-  remainingSeconds = selectedMinutes * 60;
+  applyInputDuration();
   message.textContent = "";
   updateDisplay();
   setRunningState(false);
@@ -103,5 +116,6 @@ resetButton.addEventListener("click", resetTimer);
 
 // 入力を変更したときも、開始前ならすぐに表示へ反映します。
 minutesInput.addEventListener("change", resetTimer);
+secondsInput.addEventListener("change", resetTimer);
 
 updateDisplay();

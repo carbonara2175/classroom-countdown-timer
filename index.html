@@ -16,10 +16,12 @@
       <section class="setting" aria-label="時間の設定">
         <label for="minutes">時間</label>
         <div class="input-group">
-          <input id="minutes" type="number" value="3" min="1" max="180" step="1" inputmode="numeric">
+          <input id="minutes" type="number" value="3" min="0" max="180" step="1" inputmode="numeric">
           <span>分</span>
+          <input id="seconds" type="number" value="0" min="0" max="59" step="1" inputmode="numeric">
+          <span>秒</span>
         </div>
-        <p id="input-help" class="help-text">1〜180分で入力してください</p>
+        <p id="input-help" class="help-text">0〜180分、0〜59秒で入力してください（最短1秒）</p>
       </section>
 
       <section class="display-area" aria-label="残り時間">
