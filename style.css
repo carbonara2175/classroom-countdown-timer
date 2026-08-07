@@ -64,6 +64,36 @@ h1 {
   font-weight: 700;
 }
 
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.preset-button {
+  min-width: 4.5rem;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid #2866a6;
+  border-radius: 999px;
+  color: #2866a6;
+  background: #f3f8fd;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.preset-button:not(:disabled):hover {
+  color: #ffffff;
+  background: #2866a6;
+}
+
+.preset-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
 input {
   width: 6rem;
   padding: 0.65rem;
@@ -167,8 +197,10 @@ input:disabled {
   .timer-card { border-radius: 18px; }
   .controls { grid-template-columns: 1fr; }
   .button { min-height: 58px; }
+  .presets { flex-basis: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .button { transition: none; }
+  .button,
+  .preset-button { transition: none; }
 }

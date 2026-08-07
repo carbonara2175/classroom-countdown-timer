@@ -8,7 +8,7 @@ function loadTimer() {
   let now = 1_000_000;
   let intervalCallback;
   const elements = Object.fromEntries(
-    ["minutes", "seconds", "display", "message", "start", "pause", "reset"].map((id) => [
+    ["minutes", "seconds", "display", "message", "start", "pause", "reset", "preset-1", "preset-3", "preset-5"].map((id) => [
       id,
       {
         value: id === "minutes" ? "3" : id === "seconds" ? "0" : "",
@@ -42,6 +42,40 @@ function loadTimer() {
     },
   };
 }
+
+for (const minutes of [1, 3, 5]) {
+  test(`${minutes}分プリセットは時間を設定するが開始しない`, () => {
+    const { elements } = loadTimer();
+    elements[`preset-${minutes}`].listeners.click();
+
+    assert.equal(elements.minutes.value, minutes);
+    assert.equal(elements.seconds.value, 0);
+    assert.equal(elements.display.textContent, `${minutes}:00`);
+    assert.equal(elements.start.disabled, false);
+    assert.equal(elements.pause.disabled, true);
+  });
+}
+
+test("動作中はプリセットが無効になる", () => {
+  const { elements } = loadTimer();
+  elements.start.listeners.click();
+  for (const minutes of [1, 3, 5]) {
+    assert.equal(elements[`preset-${minutes}`].disabled, true);
+  }
+});
+
+test("一時停止中のプリセット選択は新しい時間で停止状態にする", () => {
+  const { elements, advanceOneSecond } = loadTimer();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  elements.pause.listeners.click();
+  elements["preset-5"].listeners.click();
+
+  assert.equal(elements.display.textContent, "5:00");
+  assert.equal(elements.start.disabled, false);
+  assert.equal(elements.pause.disabled, true);
+  assert.equal(elements["preset-1"].disabled, false);
+});
 
 for (const [minutes, seconds, expected, afterOneSecond] of [
   [0, 30, "0:30", "0:29"],
