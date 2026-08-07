@@ -35,6 +35,14 @@
         <p id="message" class="message" role="status" aria-live="assertive"></p>
       </section>
 
+      <section class="sound-controls" aria-label="終了音の設定">
+        <label class="sound-toggle" for="sound-enabled">
+          <input id="sound-enabled" type="checkbox" checked>
+          <span>終了音を鳴らす</span>
+        </label>
+        <button id="test-sound" class="sound-test-button" type="button">音を確認</button>
+      </section>
+
       <div class="controls" aria-label="タイマー操作">
         <button id="start" class="button button-start" type="button">開始</button>
         <button id="pause" class="button button-pause" type="button" disabled>一時停止</button>

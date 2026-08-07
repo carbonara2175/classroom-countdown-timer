@@ -4,16 +4,17 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
-function loadTimer() {
+function loadTimer({ audioAvailable = true } = {}) {
   let now = 1_000_000;
   let intervalCallback;
   const elements = Object.fromEntries(
-    ["minutes", "seconds", "display-area", "display", "message", "start", "pause", "reset", "preset-1", "preset-3", "preset-5"].map((id) => [
+    ["minutes", "seconds", "display-area", "display", "message", "start", "pause", "reset", "sound-enabled", "test-sound", "preset-1", "preset-3", "preset-5"].map((id) => [
       id,
       {
         value: id === "minutes" ? "3" : id === "seconds" ? "0" : "",
         textContent: "",
         disabled: false,
+        checked: id === "sound-enabled",
         classes: new Set(),
         classList: {
           toggle(className, force) {
@@ -32,8 +33,41 @@ function loadTimer() {
     ]),
   );
 
+  const audio = { oscillatorStarts: 0, contextCreations: 0 };
+  class AudioContextMock {
+    constructor() {
+      audio.contextCreations += 1;
+      this.currentTime = 0;
+      this.state = "running";
+      this.destination = {};
+    }
+
+    resume() {
+      this.state = "running";
+      return Promise.resolve();
+    }
+
+    createOscillator() {
+      return {
+        type: "",
+        frequency: { setValueAtTime() {} },
+        connect() {},
+        start() { audio.oscillatorStarts += 1; },
+        stop() {},
+      };
+    }
+
+    createGain() {
+      return {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+      };
+    }
+  }
+
   const context = {
     document: { querySelector: (selector) => elements[selector.slice(1)] },
+    window: audioAvailable ? { AudioContext: AudioContextMock } : {},
     Date: { now: () => now },
     setInterval: (callback) => {
       intervalCallback = callback;
@@ -46,11 +80,16 @@ function loadTimer() {
 
   return {
     elements,
+    audio,
     advanceOneSecond() {
       now += 1_000;
       intervalCallback();
     },
   };
+}
+
+function flushAudioPromises() {
+  return new Promise((resolve) => setImmediate(resolve));
 }
 
 function assertWarning(elements, expected) {
@@ -174,4 +213,72 @@ test("3分へのリセットとプリセットで通常表示へ戻り、1分プ
   elements.seconds.value = "0";
   elements.reset.listeners.click();
   assertWarning(elements, false);
+});
+
+test("音を確認すると2音のチャイムを1回再生する", async () => {
+  const { elements, audio } = loadTimer();
+  elements["test-sound"].listeners.click();
+  await flushAudioPromises();
+
+  assert.equal(audio.contextCreations, 1);
+  assert.equal(audio.oscillatorStarts, 2);
+});
+
+test("終了音は0:00で1回だけ鳴り、一時停止と再開でも重複しない", async () => {
+  const { elements, audio, advanceOneSecond } = loadTimer();
+  elements.minutes.value = "0";
+  elements.seconds.value = "2";
+  elements.seconds.listeners.change();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  elements.pause.listeners.click();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  await flushAudioPromises();
+
+  assert.equal(elements.display.textContent, "0:00");
+  assert.equal(audio.oscillatorStarts, 2);
+});
+
+test("終了音をオフにすると0:00でも鳴らない", async () => {
+  const { elements, audio, advanceOneSecond } = loadTimer();
+  elements["sound-enabled"].checked = false;
+  elements.minutes.value = "0";
+  elements.seconds.value = "1";
+  elements.seconds.listeners.change();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  await flushAudioPromises();
+
+  assert.equal(audio.oscillatorStarts, 0);
+  assert.equal(elements.message.textContent, "時間です！");
+});
+
+test("リセット後の次の終了ではチャイムを再び鳴らす", async () => {
+  const { elements, audio, advanceOneSecond } = loadTimer();
+  elements.minutes.value = "0";
+  elements.seconds.value = "1";
+  elements.seconds.listeners.change();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  await flushAudioPromises();
+  elements.reset.listeners.click();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  await flushAudioPromises();
+
+  assert.equal(audio.oscillatorStarts, 4);
+});
+
+test("Web Audio APIがなくても終了表示は正常に動く", async () => {
+  const { elements, advanceOneSecond } = loadTimer({ audioAvailable: false });
+  elements.minutes.value = "0";
+  elements.seconds.value = "1";
+  elements.seconds.listeners.change();
+  elements.start.listeners.click();
+  advanceOneSecond();
+  await flushAudioPromises();
+
+  assert.equal(elements.display.textContent, "0:00");
+  assert.equal(elements.message.textContent, "時間です！");
 });

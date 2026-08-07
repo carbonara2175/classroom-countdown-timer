@@ -176,6 +176,47 @@ input:disabled {
   font-weight: 800;
 }
 
+.sound-controls {
+  margin: clamp(-0.4rem, -1vw, -0.2rem) 0 clamp(0.8rem, 2vw, 1.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sound-toggle input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: #2866a6;
+}
+
+.sound-test-button {
+  padding: 0.55rem 0.9rem;
+  border: 2px solid #2866a6;
+  border-radius: 10px;
+  color: #2866a6;
+  background: #f3f8fd;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sound-test-button:hover {
+  color: #ffffff;
+  background: #2866a6;
+}
+
 .controls {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -281,6 +322,11 @@ input:disabled {
     gap: clamp(0.35rem, 1.5vmin, 0.7rem);
   }
 
+  .sound-controls {
+    margin-bottom: clamp(0.45rem, 1.5vmin, 0.75rem);
+    font-size: clamp(0.85rem, 2.4vmin, 1rem);
+  }
+
   .button {
     min-height: clamp(46px, 8vmin, 58px);
     padding: clamp(0.55rem, 1.8vmin, 0.8rem);
@@ -303,6 +349,8 @@ input:disabled {
   .controls { gap: 0.25rem; }
   .button { padding-inline: 0.25rem; }
   .presets { flex-basis: 100%; }
+  .sound-controls { gap: 0.4rem; }
+  .sound-test-button { padding-inline: 0.55rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
