@@ -1,6 +1,7 @@
 const minutesInput = document.querySelector("#minutes");
 const secondsInput = document.querySelector("#seconds");
 const display = document.querySelector("#display");
+const displayArea = document.querySelector("#display-area");
 const message = document.querySelector("#message");
 const startButton = document.querySelector("#start");
 const pauseButton = document.querySelector("#pause");
@@ -25,6 +26,11 @@ function updateDisplay() {
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
   display.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`;
+
+  // 1秒から60秒までは注意表示にし、終了時（0秒）とは重ならないようにします。
+  const isLastMinute = remainingSeconds >= 1 && remainingSeconds <= 60;
+  displayArea.classList.toggle("display-area-warning", isLastMinute);
+  message.textContent = isLastMinute ? "残り1分です" : "";
 }
 
 // 分と秒を入力範囲内の整数に整えます。合計0秒や不正な値の場合は初期値の3分にします。
@@ -69,7 +75,6 @@ function applyPreset(minutes) {
   secondsInput.value = 0;
   remainingSeconds = minutes * 60;
   finishTime = null;
-  message.textContent = "";
   updateDisplay();
   setRunningState(false);
 }
@@ -102,7 +107,6 @@ function startTimer() {
     applyInputDuration();
   }
 
-  message.textContent = "";
   finishTime = Date.now() + remainingSeconds * 1000;
   timerId = setInterval(tick, 250);
   setRunningState(true);
@@ -125,7 +129,6 @@ function resetTimer() {
   finishTime = null;
 
   applyInputDuration();
-  message.textContent = "";
   updateDisplay();
   setRunningState(false);
 }

@@ -128,6 +128,26 @@ input:disabled {
   color: #ffffff;
   background: #172033;
   border-radius: 20px;
+  transition: color 400ms ease, background-color 400ms ease, box-shadow 400ms ease;
+}
+
+.display-area-warning {
+  color: #2b1600;
+  background: #ffbf47;
+  box-shadow: 0 0 0 6px rgb(176 67 11 / 22%);
+  animation: last-minute-emphasis 2.4s ease-in-out infinite;
+}
+
+.display-area-warning .display-label {
+  color: #5c2b00;
+}
+
+.display-area-warning .message {
+  color: #4a1f00;
+}
+
+@keyframes last-minute-emphasis {
+  50% { box-shadow: 0 0 0 12px rgb(176 67 11 / 12%); }
 }
 
 .display-label {
@@ -203,4 +223,5 @@ input:disabled {
 @media (prefers-reduced-motion: reduce) {
   .button,
   .preset-button { transition: none; }
+  .display-area-warning { animation: none; }
 }
