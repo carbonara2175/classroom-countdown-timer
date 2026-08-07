@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>授業用カウントダウンタイマー</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="timer-card" aria-labelledby="page-title">
+      <header>
+        <p class="eyebrow">CLASSROOM TIMER</p>
+        <h1 id="page-title">カウントダウンタイマー</h1>
+      </header>
+
+      <section class="setting" aria-label="時間の設定">
+        <label for="minutes">時間</label>
+        <div class="input-group">
+          <input id="minutes" type="number" value="3" min="1" max="180" step="1" inputmode="numeric">
+          <span>分</span>
+        </div>
+        <p id="input-help" class="help-text">1〜180分で入力してください</p>
+      </section>
+
+      <section class="display-area" aria-label="残り時間">
+        <p class="display-label">残り時間</p>
+        <div id="display" class="display" role="timer" aria-live="off">3:00</div>
+        <p id="message" class="message" role="status" aria-live="assertive"></p>
+      </section>
+
+      <div class="controls" aria-label="タイマー操作">
+        <button id="start" class="button button-start" type="button">開始</button>
+        <button id="pause" class="button button-pause" type="button" disabled>一時停止</button>
+        <button id="reset" class="button button-reset" type="button">リセット</button>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
