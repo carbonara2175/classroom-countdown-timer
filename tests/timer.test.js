@@ -8,12 +8,22 @@ function loadTimer() {
   let now = 1_000_000;
   let intervalCallback;
   const elements = Object.fromEntries(
-    ["minutes", "seconds", "display", "message", "start", "pause", "reset", "preset-1", "preset-3", "preset-5"].map((id) => [
+    ["minutes", "seconds", "display-area", "display", "message", "start", "pause", "reset", "preset-1", "preset-3", "preset-5"].map((id) => [
       id,
       {
         value: id === "minutes" ? "3" : id === "seconds" ? "0" : "",
         textContent: "",
         disabled: false,
+        classes: new Set(),
+        classList: {
+          toggle(className, force) {
+            if (force) elements[id].classes.add(className);
+            else elements[id].classes.delete(className);
+          },
+          contains(className) {
+            return elements[id].classes.has(className);
+          },
+        },
         listeners: {},
         addEventListener(event, listener) {
           this.listeners[event] = listener;
@@ -41,6 +51,11 @@ function loadTimer() {
       intervalCallback();
     },
   };
+}
+
+function assertWarning(elements, expected) {
+  assert.equal(elements["display-area"].classList.contains("display-area-warning"), expected);
+  assert.equal(elements.message.textContent, expected ? "残り1分です" : "");
 }
 
 for (const minutes of [1, 3, 5]) {
@@ -97,3 +112,66 @@ for (const [minutes, seconds, expected, afterOneSecond] of [
     assert.equal(elements.display.textContent, afterOneSecond);
   });
 }
+
+test("1:01は通常表示で、1:00から0:01までは注意表示になる", () => {
+  const { elements, advanceOneSecond } = loadTimer();
+  elements.minutes.value = "1";
+  elements.seconds.value = "1";
+  elements.seconds.listeners.change();
+  assertWarning(elements, false);
+
+  elements.start.listeners.click();
+  advanceOneSecond();
+  assert.equal(elements.display.textContent, "1:00");
+  assertWarning(elements, true);
+
+  for (let second = 59; second >= 1; second -= 1) advanceOneSecond();
+  assert.equal(elements.display.textContent, "0:01");
+  assertWarning(elements, true);
+});
+
+test("0:00では注意表示を終了し、終了メッセージだけを表示する", () => {
+  const { elements, advanceOneSecond } = loadTimer();
+  elements.minutes.value = "0";
+  elements.seconds.value = "1";
+  elements.seconds.listeners.change();
+  elements.start.listeners.click();
+  advanceOneSecond();
+
+  assert.equal(elements.display.textContent, "0:00");
+  assert.equal(elements["display-area"].classList.contains("display-area-warning"), false);
+  assert.equal(elements.message.textContent, "時間です！");
+});
+
+test("0:30は設定時と開始時に注意表示になり、一時停止・再開でも維持する", () => {
+  const { elements, advanceOneSecond } = loadTimer();
+  elements.minutes.value = "0";
+  elements.seconds.value = "30";
+  elements.seconds.listeners.change();
+  assertWarning(elements, true);
+
+  elements.start.listeners.click();
+  elements.pause.listeners.click();
+  assertWarning(elements, true);
+  elements.start.listeners.click();
+  advanceOneSecond();
+  assertWarning(elements, true);
+});
+
+test("3分へのリセットとプリセットで通常表示へ戻り、1分プリセットでは注意表示になる", () => {
+  const { elements } = loadTimer();
+  elements["preset-1"].listeners.click();
+  assertWarning(elements, true);
+
+  elements["preset-3"].listeners.click();
+  assertWarning(elements, false);
+
+  elements.minutes.value = "0";
+  elements.seconds.value = "30";
+  elements.seconds.listeners.change();
+  assertWarning(elements, true);
+  elements.minutes.value = "3";
+  elements.seconds.value = "0";
+  elements.reset.listeners.click();
+  assertWarning(elements, false);
+});
